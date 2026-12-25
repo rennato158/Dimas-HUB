@@ -482,6 +482,69 @@ input[type=text],input[type=email],input[type=number],select{padding:8px 10px;bo
 .foot{padding:8px 12px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
 kbd{font-family:var(--mono);font-size:11px;background:var(--panel2);border:1px solid var(--line);border-radius:3px;padding:1px 5px}
 @media (prefers-reduced-motion:no-preference){tr td{transition:background .12s}}
+
+/* ===== celular (até 720px): menu em barra inferior, listas e formulários compactos ===== */
+@media (max-width:720px){
+  body{padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))}
+  header{gap:8px;margin-bottom:12px;padding-bottom:10px;flex-wrap:nowrap}
+  header .brand{font-size:24px;white-space:nowrap}
+  header .spacer{flex:1}
+  #userName{display:none}.user{gap:6px}
+  .bell{width:36px;height:36px;flex:none}
+  /* navegação: barra fixa embaixo, como app */
+  header .nav{position:fixed;left:0;right:0;bottom:0;z-index:50;border-radius:0;border:0;border-top:1px solid var(--line);background:var(--panel);
+    padding:6px max(6px,env(safe-area-inset-left,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(6px,env(safe-area-inset-right,0px));
+    gap:2px;justify-content:space-around;box-shadow:0 -4px 16px rgba(0,0,0,.08)}
+  header .nav button{flex:1 1 auto;min-width:0;padding:11px 4px;font-size:11.5px;letter-spacing:0;border-radius:10px;white-space:nowrap}
+  /* campos: 16px evita o zoom automático do iPhone */
+  input,select,textarea{font-size:16px!important}
+  /* Diretório */
+  .home .top{gap:8px}.home .top select{flex:1 1 calc(50% - 4px);min-width:0;width:auto!important}
+  .home .top .btn{flex:1 1 auto;justify-content:center}
+  .cards:not(.list){grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .cards:not(.list) .card .bd{padding:9px 10px}.cards:not(.list) .card .tt{font-size:13.5px;line-height:1.25}
+  .cards:not(.list) .card .cap{font-size:11.5px}.cards:not(.list) .card .mt{font-size:10.5px;gap:4px 8px;flex-wrap:wrap}
+  .cards:not(.list) .card .foot button{font-size:11.5px;padding:8px 2px;gap:4px}
+  .card .th .badge{font-size:10px;padding:2px 6px}
+  /* barras de volta */
+  .ibar{padding:8px 10px;gap:6px 10px;margin-bottom:10px}.ibar .nm{font-size:17px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+  /* player e lances */
+  .app{gap:10px}
+  .now{padding:8px 10px;gap:8px}.now .ctl{gap:6px;margin-left:0;width:100%;justify-content:space-between}.now .ctl label{font-size:11.5px}
+  .trim{padding:8px 10px;gap:6px 8px}.trim .spacer{display:none}
+  .tagbar{padding:8px 10px}.tagbar:not(.open)>.tgrow:not(:first-child){display:none}.tagbar:not(.open) .tgrow:first-child>*:not(.tgl){display:none}
+  .tagbar .tgl{cursor:pointer}.tagbar .tgl::after{content:" ▾";font-size:11px}.tagbar.open .tgl::after{content:" ▴"}
+  .list table th:nth-child(3),.list table td:nth-child(3),.list table th:nth-child(4),.list table td:nth-child(4){display:none}
+  th{padding:6px 6px;font-size:10px}td{padding:6px 6px}td.name{white-space:normal}
+  td.num:first-child,th:first-child{padding-left:8px;width:22px}
+  td.pcol{max-width:92px;white-space:normal}.pwho{max-width:92px}.pwho .lav{display:none}.pwho .pn{font-size:11.5px}
+  td.act{white-space:nowrap;padding-right:6px}td.act .star{width:26px;height:26px;margin-right:0}td.act .play{width:28px;height:28px}
+  .descs{gap:3px}.desc{font-size:10.5px}
+  .scroll{max-height:none}
+  /* competições, usuários, playlists */
+  .league .band{padding:10px 12px;gap:10px;flex-wrap:wrap}.league .band img.clogo{width:44px;height:44px}.league .band .nm{font-size:18px;flex:1 1 60%}
+  .panel .hd{flex-wrap:wrap;gap:8px}.panel .hd select{flex:1 1 40%;margin-left:0!important}.panel .hd .btn{flex:1 1 auto;justify-content:center}
+  .vwr{grid-template-columns:minmax(90px,130px) minmax(0,1fr) 62px;gap:8px}.vwr .n small{display:block;margin:0}
+  .plays .cards,.plays #pCards{grid-template-columns:1fr}
+  /* janelas */
+  .modal{padding:0;align-items:flex-end}.modal .box{max-width:none;border-radius:16px 16px 0 0;max-height:94dvh;padding-bottom:env(safe-area-inset-bottom,0px)}
+  .modal.side{padding-top:0;align-items:flex-end;justify-content:center}.modal.side .box{max-width:none}
+  .sync .row2{grid-template-columns:1fr auto auto}.sync .row2 .lb{grid-column:1/-1}
+  .chat .main{height:calc(100dvh - 210px);min-height:360px}
+  .compose .hint{display:none}
+  .list .foot{display:none}
+  .now .ctl label{flex:1 1 46%}.now .ctl .icon{flex:1 1 0}
+  .top input[type=search]{flex:1 1 100%;width:100%;padding:9px 11px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:var(--fg)}
+  .indiv .top select,.comps .top select{flex:1 1 calc(50% - 6px);min-width:0;width:auto!important}.comps .top .btn{flex:1 1 auto;justify-content:center}
+  /* atletas: uma coluna, nome inteiro */
+  .indiv .cards,#aCards .cards,.posg .cards{grid-template-columns:1fr!important}
+  .acard{padding:10px 12px}.acard .nm{white-space:normal}
+  /* jogos da competição: data em cima, confronto na linha inteira */
+  .mrow2{grid-template-columns:auto auto 1fr auto!important;grid-template-areas:"d t ven a" "fx fx fx fx"!important;gap:6px 10px;padding:10px 12px}
+  .mrow2 .d{grid-area:d;font-size:12px}.mrow2 .t{grid-area:t}.mrow2 .ven{grid-area:ven;min-width:0}.mrow2 .acts{grid-area:a}.mrow2 .fx{grid-area:fx;gap:8px}
+  .mrow2 .fx .tm{font-size:13.5px}
+}
+@media (max-width:380px){.cards:not(.list){grid-template-columns:1fr}header .nav button{font-size:10.5px;padding:11px 2px}}
 </style>
 </head>
 <body>
@@ -1706,7 +1769,7 @@ function demoViews(days){
   return out}
 async function loadViews(){if(vwDemo){vwData=demoViews(+document.getElementById('vwPer').value);renderViews();return}const box=document.getElementById('vwUsers');box.innerHTML='<div class="emptyl">Carregando…</div>';
   try{const days=+document.getElementById('vwPer').value;let q=db.collection('views');if(days){const d=new Date(Date.now()-(days-1)*864e5);q=q.where('day','>=',d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0'))}
-    const sn=await q.get();vwData=sn.docs.map(x=>x.data());renderViews()}catch(e){box.innerHTML='<div class="emptyl">Não carregou: '+esc(e.code||e.message)+'</div>'}}
+    const sn=await q.get();if(vwDemo)return;vwData=sn.docs.map(x=>x.data());renderViews()}catch(e){box.innerHTML='<div class="emptyl">Não carregou: '+esc(e.code||e.message)+'</div>'}}
 function vwBar(label,n,tot,max,extra){const pct=tot?n/tot*100:0;return `<div class="vwbar" title="${esc(label)}: ${n} (${pct.toFixed(1)}%)"><i style="width:${max?(n/max*100).toFixed(1):0}%"></i></div><span class="n"><b>${n}</b><small>${pct.toFixed(pct<10?1:0)}%</small>${extra||''}</span>`}
 function renderViews(){
   if(!vwData)return;const tSel=document.getElementById('vwType'),rSel=document.getElementById('vwRole');
@@ -1846,6 +1909,7 @@ const DEF_TG={cats:[{name:'Lance Ceará',color:'#c7c7c7'},{name:'Transição Ofe
 function tgSub(m){if(unsubTg){unsubTg();unsubTg=null}tgCfg=null;if(!m)return;unsubTg=db.collection('settings').doc('tagging').onSnapshot(d=>{tgCfg=d.exists?d.data():null;renderTagbar()},()=>{renderTagbar()})}
 function tgButtons(){const c=tgCfg&&tgCfg.cats&&tgCfg.cats.length?tgCfg:DEF_TG;return {cats:c.cats||[],descs:c.descs||[]}}
 function tgCanTag(){return isStaff()&&currentItem&&!athlete&&!playlist&&window.DimasPlayer.hasVideo()}
+document.getElementById('tagbar').addEventListener('click',e=>{if(e.target.closest('.tgl')&&matchMedia('(max-width:720px)').matches)document.getElementById('tagbar').classList.toggle('open')});
 function renderTagbar(){
   const bar=document.getElementById('tagbar');const ok=isStaff()&&!!currentItem&&!currentItem.compId&&!athlete&&!playlist;bar.hidden=!ok;if(!ok){tgStop(true);return}
   document.querySelectorAll('#tgSet button').forEach(b=>b.classList.toggle('on',b.dataset.s===tgSetKey));
