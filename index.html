@@ -841,7 +841,7 @@ kbd{font-family:var(--mono);font-size:11px;background:var(--panel2);border:1px s
 </div>
 
 <div class="notifs" id="notifs" hidden>
-  <div class="top" style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><h2 style="margin:0;font-family:var(--display);font-weight:800;font-size:22px;letter-spacing:.04em;text-transform:uppercase">Notificações</h2><span class="sub" id="nCount" style="color:var(--muted);font-size:12px"></span><span class="spacer"></span><button class="btn" type="button" id="nReadAll">Marcar todas como lidas</button></div>
+  <div class="top" style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><h2 style="margin:0;font-family:var(--display);font-weight:800;font-size:22px;letter-spacing:.04em;text-transform:uppercase">Notificações</h2><span class="sub" id="nCount" style="color:var(--muted);font-size:12px"></span><span class="spacer"></span><button class="btn" type="button" id="nPush" hidden>🔔 Ativar avisos no telefone</button><button class="btn" type="button" id="nReadAll">Marcar todas como lidas</button></div>
   <section class="panel" id="nList"><div class="emptyl">Nenhuma notificação.</div></section>
 </div>
 
@@ -1257,7 +1257,7 @@ function setMe(m){
   if(unsubMk){unsubMk();unsubMk=null}myMarks={};
   if(m&&(['Comissão','Coordenação'].includes(m.role)||m.func==='Administrador')){unsubMk=db.collection('members').doc(m.id).collection('marks').onSnapshot(sn=>{myMarks={};sn.docs.forEach(d=>myMarks[d.id]=d.data());renderAthletes()},()=>{})}
   if(unsubN){unsubN();unsubN=null}document.getElementById('bell').hidden=!m;
-  if(m){unsubN=db.collection('notifications').where('to','==',m.id).onSnapshot(sn=>{notifs=sn.docs.map(d=>Object.assign({id:d.id},d.data())).sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));renderNotifs()},()=>{})}
+  if(m){let firstN=true;unsubN=db.collection('notifications').where('to','==',m.id).onSnapshot(sn=>{if(!firstN)sn.docChanges().forEach(c=>{if(c.type==='added'&&!c.doc.data().read)pushLocal(Object.assign({id:c.doc.id},c.doc.data()))});firstN=false;notifs=sn.docs.map(d=>Object.assign({id:d.id},d.data())).sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));renderNotifs()},()=>{})}
   else{notifs=[];renderNotifs()}
   if(unsubV){unsubV();unsubV=null}
   if(m){const staff=['Comissão','Coordenação'].includes(m.role)||m.func==='Administrador';
@@ -1490,8 +1490,19 @@ document.getElementById('imForm').onsubmit=async e=>{
 };
 /* ---- notificações ---- */
 function timeAgo(ts){const d=ts&&ts.toDate?ts.toDate():null;if(!d)return 'agora';const m=Math.round((Date.now()-d)/60000);if(m<1)return 'agora';if(m<60)return m+' min';const h=Math.round(m/60);if(h<24)return h+' h';return d.toLocaleDateString('pt-BR')}
+// Aviso no telefone/computador: aparece na central de notificações do aparelho quando chega um compartilhamento
+function pushOk(){return 'Notification' in window&&Notification.permission==='granted'}
+async function pushLocal(n){
+  if(!pushOk()||(document.visibilityState==='visible'&&document.hasFocus()))return;
+  const title=n.title||'Vídeo compartilhado',opt={body:n.text||'',icon:'assets/icon-192.png',badge:'assets/icon-192.png',tag:n.id,data:{url:location.origin+location.pathname}};
+  try{const reg=await navigator.serviceWorker?.getRegistration();if(reg)await reg.showNotification(title,opt);else new Notification(title,opt)}catch(_){try{new Notification(title,opt)}catch(__){}}
+}
+function pushBtn(){const b=document.getElementById('nPush');if(!('Notification' in window)){b.hidden=false;b.disabled=true;b.textContent='Avisos: instale o app na tela inicial';return}
+  b.hidden=false;b.disabled=Notification.permission!=='default';b.textContent=Notification.permission==='granted'?'🔔 Avisos ativados':Notification.permission==='denied'?'Avisos bloqueados no aparelho':'🔔 Ativar avisos no telefone'}
+document.getElementById('nPush').onclick=async()=>{try{await Notification.requestPermission()}catch(_){}pushBtn();if(pushOk())navigator.serviceWorker?.getRegistration().then(r=>r&&r.showNotification('Dimas HUB',{body:'Avisos ativados neste aparelho.',icon:'assets/icon-192.png',tag:'ok'})).catch(()=>{})};
+pushBtn();
 function renderNotifs(){
-  const unread=notifs.filter(n=>!n.read).length;const b=document.getElementById('bellN');b.hidden=!unread;b.textContent=unread>99?'99+':unread;
+  const unread=notifs.filter(n=>!n.read).length;try{if(navigator.setAppBadge){unread?navigator.setAppBadge(unread):navigator.clearAppBadge()}}catch(_){}const b=document.getElementById('bellN');b.hidden=!unread;b.textContent=unread>99?'99+':unread;
   document.getElementById('nCount').textContent=notifs.length?(unread?unread+' não lida'+(unread>1?'s':'')+' · ':'')+notifs.length+' no total':'';
   const list=document.getElementById('nList');
   if(!notifs.length){list.innerHTML='<div class="emptyl">Nenhuma notificação.</div>';return}
