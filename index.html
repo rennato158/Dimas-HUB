@@ -8,6 +8,11 @@
 <link rel="icon" type="image/png" sizes="32x32" href="assets/icon-32.png">
 <link rel="apple-touch-icon" href="assets/icon-180.png">
 <meta name="theme-color" content="#0a090c">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Dimas HUB">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap">
 <style>
 /* Layout: dark analysis console — player left, lance list right; stacks on phones. */
@@ -287,6 +292,8 @@ td.pcol{white-space:nowrap;max-width:170px}.pwho{display:inline-flex;align-items
 .bell svg{width:17px;height:17px;fill:currentColor}
 .bell .n{position:absolute;top:-5px;right:-5px;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:#e5533d;color:#fff;font-family:var(--mono);font-size:10.5px;font-weight:600;display:flex;align-items:center;justify-content:center;border:2px solid var(--bg)}
 .notifs{display:flex;flex-direction:column;gap:14px;max-width:760px}
+.inst{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--panel2);font-size:13px}.inst ol{margin:6px 0 4px;padding-left:20px;line-height:1.6}.inst .btn{margin-top:6px}
+@media (display-mode:standalone){header{padding-top:max(12px,env(safe-area-inset-top,0px))}}
 .modal.side{justify-content:flex-end;align-items:flex-start;background:rgba(0,0,0,.22);padding-top:80px}.modal.side .box{max-width:440px}
 @media (max-width:700px){.modal.side{justify-content:center;align-items:center;padding-top:16px}}
 .adj{display:flex;flex-direction:column;gap:6px}.adj .ar{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.adj .al{width:44px;font-size:12px;color:var(--muted)}
@@ -517,6 +524,7 @@ kbd{font-family:var(--mono);font-size:11px;background:var(--panel2);border:1px s
   <div class="spacer"></div>
   <button type="button" class="bell" id="chatBtn" title="Mensagens" aria-label="Mensagens" hidden><svg viewBox="0 0 16 16"><path d="M8 2C4.1 2 1 4.5 1 7.6c0 1.6.8 3 2.1 4L2.4 14l3-1.3c.8.2 1.7.4 2.6.4 3.9 0 7-2.5 7-5.5S11.9 2 8 2z"/></svg><span class="n" id="chatN" hidden></span></button>
   <button type="button" class="bell" id="bell" title="Notificações" aria-label="Notificações" hidden><svg viewBox="0 0 16 16"><path d="M8 1.5a4 4 0 0 0-4 4v2.6L2.6 11h10.8L12 8.1V5.5a4 4 0 0 0-4-4zM6.2 12.5a1.8 1.8 0 0 0 3.6 0z"/></svg><span class="n" id="bellN" hidden></span></button>
+  <button type="button" class="bell" id="installBtn" title="Instalar o app no celular ou tablet" aria-label="Instalar app" hidden><svg viewBox="0 0 16 16"><path d="M5 1h6a1.5 1.5 0 0 1 1.5 1.5v11A1.5 1.5 0 0 1 11 15H5a1.5 1.5 0 0 1-1.5-1.5v-11A1.5 1.5 0 0 1 5 1zm0 1.5v10h6v-10zM8 4v4.2l1.6-1.6.9.9L8 10 5.5 7.5l.9-.9L8 8.2V4z"/></svg></button>
   <div class="user" id="userBox" hidden><span class="av" id="userAv" style="width:28px;height:28px;font-size:12px"></span><span id="userName"></span><button type="button" id="logoutBtn">sair</button></div>
   <div class="src" hidden>
     <form class="urlbox" id="urlForm">
@@ -978,6 +986,19 @@ kbd{font-family:var(--mono);font-size:11px;background:var(--panel2);border:1px s
       <div class="dprog" id="dlProgBox" hidden><i id="dlProg"></i></div><span class="pwnote" id="dlStatus"></span>
       <span class="ferr" id="dlErr" hidden></span>
       <div class="actions"><button type="button" class="btn" id="dlCancel">Fechar</button><button type="submit" class="btn primary" id="dlGo">Gerar e baixar</button></div>
+    </form>
+  </div>
+</div>
+
+<div class="modal" id="instModal" hidden>
+  <div class="box" style="max-width:460px">
+    <form id="instForm">
+      <h3>Instalar o Dimas HUB</h3>
+      <p class="pwnote" style="margin:0">O app fica com ícone próprio na tela inicial e abre em tela cheia, sem a barra do navegador. Funciona em iPhone, iPad, celulares e tablets Android.</p>
+      <div id="instAndroid" class="inst" hidden><b>Android</b><ol><li>Toque em <b>Instalar agora</b> abaixo.</li><li>Se o botão não aparecer: abra o menu <b>⋮</b> do Chrome e escolha <b>Instalar app</b> (ou <b>Adicionar à tela inicial</b>).</li></ol><button type="button" class="btn primary" id="instGo" hidden>Instalar agora</button></div>
+      <div id="instIos" class="inst" hidden><b>iPhone e iPad</b><ol><li>Abra este site no <b>Safari</b>.</li><li>Toque em <b>Compartilhar</b> (o quadrado com a seta para cima: na barra de baixo no iPhone, no topo no iPad).</li><li>Escolha <b>Adicionar à Tela de Início</b> e toque em <b>Adicionar</b>.</li></ol></div>
+      <div id="instDesk" class="inst" hidden><b>No computador</b><ol><li>Para instalar no celular ou tablet, abra <b id="instUrl"></b> no aparelho e toque neste mesmo botão.</li><li>No Chrome ou Edge do computador, também dá para instalar pelo ícone de instalar na barra de endereço.</li></ol></div>
+      <div class="actions"><button type="button" class="btn" id="instClose">Fechar</button></div>
     </form>
   </div>
 </div>
@@ -2933,5 +2954,23 @@ window.DimasPlayer={loadYT,loadLances:load,ytId,parseXml,ytDuration,time:()=>P.t
 })();
 </script>
 
+<script>
+/* app instalável (PWA): iPhone/iPad, Android e computador */
+(function(){
+  if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+  const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+  const ua=navigator.userAgent;const ios=/iPad|iPhone|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);const android=/Android/i.test(ua);
+  const btn=document.getElementById('installBtn'),modal=document.getElementById('instModal'),go=document.getElementById('instGo');let deferred=null;
+  window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;go.hidden=false});
+  window.addEventListener('appinstalled',()=>{btn.hidden=true;modal.hidden=true});
+  const show=()=>{if(standalone)return;btn.hidden=document.getElementById('userBox').hidden};
+  new MutationObserver(show).observe(document.getElementById('userBox'),{attributes:true,attributeFilter:['hidden']});show();
+  btn.onclick=()=>{document.getElementById('instAndroid').hidden=ios||(!android&&!deferred);document.getElementById('instIos').hidden=!ios;document.getElementById('instDesk').hidden=ios||android;
+    document.getElementById('instUrl').textContent=location.origin+location.pathname;modal.hidden=false};
+  go.onclick=async()=>{if(!deferred)return;deferred.prompt();try{await deferred.userChoice}catch(_){}deferred=null;go.hidden=true;modal.hidden=true};
+  document.getElementById('instClose').onclick=()=>{modal.hidden=true};modal.addEventListener('click',e=>{if(e.target===modal)modal.hidden=true});
+  document.getElementById('instForm').onsubmit=e=>e.preventDefault();
+})();
+</script>
 </body>
 </html>
