@@ -1725,8 +1725,11 @@ function openChatEdit(c){
     const row=a=>`<tr><td><label style="display:flex;gap:8px;align-items:center;cursor:pointer"><input type="checkbox" value="${esc(a.id)}" ${sm.has(a.id)?'checked':''}>${esc(a.name)}${a.number!=null?' <span style="color:var(--muted)">#'+a.number+'</span>':''}${a.role!=='Atleta'&&(a.cargo||a.club)?' <span style="color:var(--muted)">· '+esc(a.cargo||a.club)+'</span>':''}</label></td></tr>`;
     list.innerHTML='<table><tbody>'+sec.map(([t,fn])=>{const it=pool.filter(fn).sort((a,b)=>(a.number??999)-(b.number??999)||a.name.localeCompare(b.name,'pt'));return it.length?`<tr><td style="font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding-top:8px">${t}</td></tr>`+it.map(row).join(''):''}).join('')+'</tbody></table>';
     list.querySelectorAll('input').forEach(i=>i.onchange=()=>{i.checked?sm.add(i.value):sm.delete(i.value);sum()})};
-  document.getElementById('chGroups').onchange=e=>{const i=e.target;if(!i.checked)return;members.forEach(m=>{if(m.active!==false&&inGroup(m,i.value))sm.add(m.id)});draw();sum()};
-  const sum=()=>{const n=sm.size-1;document.getElementById('chSum').textContent=n?`${n} participante${n>1?'s':''} além de você.`:'Escolha ao menos uma pessoa.'};
+  // marcar um grupo adiciona os membros dele; desmarcar tira (menos quem está em outro grupo ainda marcado)
+  document.getElementById('chGroups').onchange=e=>{const i=e.target;const on=[...document.querySelectorAll('#chGroups input:checked')].map(x=>x.value);
+    members.forEach(m=>{if(m.active===false||m.id===me.id||!inGroup(m,i.value))return;if(i.checked)sm.add(m.id);else if(!on.some(g=>inGroup(m,g)))sm.delete(m.id)});draw();sum()};
+  const sum=()=>{const ids=[...sm].filter(id=>id!==me.id);const n=ids.length;const names=ids.map(memberName).sort((a,b)=>a.localeCompare(b,'pt'));
+    document.getElementById('chSum').textContent=n?`Só estas ${n>1?n+' pessoas verão':'pessoa verá'} a conversa, além de você: ${names.slice(0,12).join(', ')}${n>12?' e mais '+(n-12):''}.`:'Escolha ao menos uma pessoa.'};
   q.oninput=draw;draw();sum();openChatEdit.read=()=>[...sm];chModal.hidden=false;document.getElementById('chName').focus();
 }
 document.getElementById('chatNew').onclick=()=>openChatEdit(null);
